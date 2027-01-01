@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0b0b12" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>R_ohara</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ================= SPLASH SCREEN ================= -->
+<div id="splashScreen" class="screen active">
+  <div id="splashBg" class="splash-bg"></div>
+  <div class="splash-overlay">
+    <h1 class="splash-title">R_ohara</h1>
+    <p class="splash-sub">Reina &amp; Abinu — Interactive Story</p>
+    <div class="loading-bar-wrap">
+      <div id="loadingBar" class="loading-bar"></div>
+    </div>
+    <button id="tapToStartBtn" class="tap-start-btn hidden">Tap to Start</button>
+  </div>
+</div>
+
+<!-- ================= MAIN MENU ================= -->
+<div id="menuScreen" class="screen">
+  <div class="menu-header">
+    <h2 class="menu-title">R_ohara</h2>
+    <button id="menuSettingsBtn" class="icon-btn creator-only" title="Creator Studio">⚙️</button>
+  </div>
+
+  <div class="carousel-viewport">
+    <div id="carouselTrack" class="carousel-track"></div>
+  </div>
+
+  <div class="carousel-dots" id="carouselDots"></div>
+
+  <button id="cornerUnlockBtn" class="corner-unlock-btn" title="Unlock Creator Mode">🔒</button>
+</div>
+
+<!-- ================= GAMEPLAY SCREEN ================= -->
+<div id="gameScreen" class="screen">
+  <!-- Background layer (blurred cover) -->
+  <div id="bgLayer" class="bg-layer"></div>
+
+  <!-- Foreground layer (crisp contain/cover) -->
+  <div id="fgLayer" class="fg-layer">
+    <img id="fgImage" class="fg-media hidden" alt="" />
+    <video id="fgVideo" class="fg-media hidden" playsinline loop></video>
+  </div>
+
+  <!-- Background music -->
+  <audio id="bgmAudio" loop></audio>
+  <!-- Video audio (the fgVideo's own element handles this) -->
+
+  <!-- HUD: Top bar -->
+  <div id="hudTop" class="hud-top">
+    <button id="homeBtn" class="hud-btn" title="Home">🏠</button>
+    <button id="backBtn" class="hud-btn" title="Back / Rewind">◀️</button>
+    <button id="fitToggleBtn" class="hud-btn" title="Fit / Fill">🔲</button>
+    <button id="eyeBtn" class="hud-btn" title="Hide UI">👁️</button>
+  </div>
+
+  <!-- HUD: Bottom dialogue box -->
+  <div id="dialogueBox" class="dialogue-box">
+    <div id="speakerName" class="speaker-name">Narrator</div>
+    <div id="dialogueText" class="dialogue-text"></div>
+    <div id="choicesContainer" class="choices-container hidden"></div>
+    <div class="dialogue-hint">Tap to continue</div>
+  </div>
+
+  <!-- Invisible tap zone to restore UI when hidden -->
+  <div id="tapRestoreZone" class="tap-restore-zone hidden"></div>
+</div>
+
+<!-- ================= CREATOR STUDIO MODAL ================= -->
+<div id="settingsModal" class="modal hidden">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Creator Studio</h3>
+      <button id="closeSettingsBtn" class="icon-btn">✕</button>
+    </div>
+
+    <div class="tabs-bar">
+      <button class="tab-btn active" data-tab="tabSplash">Splash &amp; Menu</button>
+      <button class="tab-btn" data-tab="tabAudio">Audio &amp; BGM</button>
+      <button class="tab-btn" data-tab="tabScenes">Scenes &amp; Story</button>
+      <button class="tab-btn" data-tab="tabBackup">Backup</button>
+    </div>
+
+    <div class="tabs-body">
+
+      <!-- TAB 1: SPLASH & MENU -->
+      <div id="tabSplash" class="tab-panel active">
+        <section class="panel-section">
+          <h4>Splash Image</h4>
+          <div class="row">
+            <input type="file" id="splashFileInput" accept="image/*" />
+            <button id="removeSplashBtn" class="btn-danger">Remove</button>
+          </div>
+          <div id="splashPreview" class="media-preview"></div>
+        </section>
+
+        <section class="panel-section">
+          <h4>Clean Play Mode</h4>
+          <label class="toggle-label">
+            <input type="checkbox" id="playModeToggle" />
+            <span>Lock Editor (Hide all creator tools)</span>
+          </label>
+          <p class="hint-text">When ON, all editing buttons and inputs are hidden. Use the subtle 🔒 corner icon on the menu to unlock.</p>
+        </section>
+
+        <section class="panel-section">
+          <h4>Option / Chapter Cards</h4>
+          <div id="menuCardsEditor" class="cards-editor"></div>
+        </section>
+      </div>
+
+      <!-- TAB 2: AUDIO & BGM -->
+      <div id="tabAudio" class="tab-panel">
+        <p class="hint-text">Upload one looping background music track per chapter.</p>
+        <div id="bgmEditor" class="bgm-editor"></div>
+      </div>
+
+      <!-- TAB 3: SCENES & STORY -->
+      <div id="tabScenes" class="tab-panel">
+        <section class="panel-section">
+          <h4>Chapter Selector</h4>
+          <select id="sceneChapterSelect" class="select-input"></select>
+        </section>
+
+        <section class="panel-section">
+          <h4>Quick Scene Jump</h4>
+          <div class="row">
+            <select id="sceneJumpSelect" class="select-input"></select>
+            <button id="sceneJumpBtn" class="btn-secondary">Jump</button>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <h4>Add New Scene</h4>
+          <div class="row">
+            <select id="newSceneType" class="select-input">
+              <option value="dialogue">Dialogue Scene</option>
+              <option value="decision">Decision Scene</option>
+            </select>
+            <button id="addSceneBtn" class="btn-primary">+ Add Scene</button>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <h4>Scenes List</h4>
+          <div id="scenesList" class="scenes-list"></div>
+        </section>
+      </div>
+
+      <!-- TAB 4: BACKUP -->
+      <div id="tabBackup" class="tab-panel">
+        <section class="panel-section">
+          <h4>Backup &amp; Restore</h4>
+          <p class="hint-text">Export all story data as JSON. Media files (images/videos/audio) are stored in IndexedDB and are NOT included in JSON — only structure and metadata.</p>
+          <div class="row">
+            <button id="exportJsonBtn" class="btn-primary">⬇️ Export JSON</button>
+            <button id="importJsonBtn" class="btn-secondary">⬆️ Import JSON</button>
+            <input type="file" id="importJsonInput" accept="application/json" class="hidden" />
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <h4>Danger Zone</h4>
+          <button id="resetAllBtn" class="btn-danger">🗑️ Reset All Data</button>
+        </section>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ================= SAVE/LOAD MODAL ================= -->
+<div id="saveModal" class="modal hidden">
+  <div class="modal-content small">
+    <div class="modal-header">
+      <h3>Save / Load</h3>
+      <button id="closeSaveBtn" class="icon-btn">✕</button>
+    </div>
+    <div id="saveSlots" class="save-slots"></div>
+  </div>
+</div>
+
+<!-- ================= TOAST ================= -->
+<div id="toast" class="toast hidden"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
