@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#101614" />
+    <meta name="description" content="R_ohara — a quiet visual novel about Reina and Abinu." />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="R_ohara" />
+    <title>R_ohara</title>
+    <link rel="manifest" href="manifest.json" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icon.svg" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <section id="screen-splash" class="screen">
+        <img id="splash-bg" class="layer-media bg" alt="" hidden />
+        <img id="splash-fg" class="layer-media fg" alt="" hidden />
+        <div class="splash-copy">
+          <p class="eyebrow">A visual novel</p>
+          <h1>R_ohara</h1>
+          <p class="tag">Reina & Abinu</p>
+          <div class="loadbar" aria-hidden="true"><span id="loadbar-fill"></span></div>
+          <button id="tap-start" type="button" disabled>Loading</button>
+          <p id="boot-note" class="fine"></p>
+        </div>
+      </section>
+
+      <section id="screen-menu" class="screen" hidden>
+        <header class="menu-top">
+          <div>
+            <p class="eyebrow">R_ohara</p>
+            <h2>Choose a chapter</h2>
+          </div>
+          <button id="open-studio" type="button" data-creator aria-label="Open creator studio"></button>
+        </header>
+        <p class="hint portrait-only">Sideways gives the stage more room. You can still play upright.</p>
+        <div id="carousel" class="carousel" tabindex="0" aria-label="Chapters"></div>
+        <p class="menu-foot">Swipe. Only the centered chapter keeps its sound.</p>
+      </section>
+
+      <section id="screen-play" class="screen" hidden>
+        <div id="stage" class="stage">
+          <div id="layer-bg" class="layer layer-bg">
+            <img id="bg-img" alt="" hidden />
+            <video id="bg-vid" loop autoplay playsinline muted></video>
+          </div>
+          <div id="layer-fg" class="layer layer-fg">
+            <img id="fg-img" alt="" hidden />
+            <video id="fg-vid" loop autoplay playsinline></video>
+          </div>
+        </div>
+        <header class="hud" id="hud">
+          <div class="hud-group">
+            <button id="btn-back" type="button" aria-label="Previous line"></button>
+            <button id="btn-fit" type="button" aria-label="Fill the screen"></button>
+          </div>
+          <p id="chapter-label"></p>
+          <div class="hud-group">
+            <button id="btn-eye" type="button" aria-label="Hide the interface"></button>
+            <button id="btn-speed" type="button" aria-label="Text speed Calm"></button>
+            <button id="btn-save" type="button" aria-label="Save or load"></button>
+            <button id="btn-home" type="button" aria-label="Home"></button>
+            <button id="btn-gear" type="button" data-creator aria-label="Creator studio"></button>
+          </div>
+        </header>
+        <div class="dialogue-wrap" id="dialogue-wrap">
+          <div class="dialogue" id="dialogue">
+            <div id="speaker" class="name narrator">Narrator</div>
+            <p id="line"></p>
+            <div id="choices" class="choices" hidden></div>
+            <p id="tap-hint" class="tap-hint">Tap to continue</p>
+          </div>
+        </div>
+        <div id="endcard" class="endcard" hidden>
+          <p class="eyebrow">Chapter complete</p>
+          <h2 id="end-title"></h2>
+          <p class="end-copy">The light was shared. That is enough to navigate by.</p>
+          <div class="row-actions">
+            <button id="end-home" type="button" class="btn">Chapters</button>
+            <button id="end-replay" type="button" class="btn primary">Replay</button>
+          </div>
+        </div>
+        <div id="savesheet" class="sheet" hidden>
+          <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="save-title">
+            <div class="sheet-head">
+              <h2 id="save-title">Save & load</h2>
+              <button id="save-close" type="button" class="btn" aria-label="Close">Close</button>
+            </div>
+            <div id="save-slots"></div>
+          </div>
+        </div>
+      </section>
+
+      <div id="studio" hidden>
+        <div class="studio-panel" role="dialog" aria-modal="true" aria-labelledby="studio-title">
+          <header class="studio-head">
+            <div>
+              <p class="eyebrow">Creator studio</p>
+              <h2 id="studio-title">Settings</h2>
+            </div>
+            <button id="studio-close" type="button" aria-label="Close studio"></button>
+          </header>
+          <div class="tabs" id="studio-tabs" role="tablist"></div>
+          <div class="studio-body" id="studio-body"></div>
+        </div>
+      </div>
+
+      <button id="unlock" type="button" hidden aria-label="Hold to unlock creator mode"></button>
+      <div id="toast" role="status" hidden></div>
+      <div id="sources" aria-hidden="true"></div>
+    </div>
+    <script src="app.js" type="module"></script>
+  </body>
+</html>
